@@ -64,6 +64,33 @@ Symptom: `reality verification failed`.
 Panels use different paths. Check `subPath` in the panel settings — the configured path
 and the path in the link must match character by character.
 
+## The chain fails while another VPN is active
+
+Symptom: `claude-net trace` is empty, TCP to the server opens, no data flows.
+
+Cause: our tunnel ends up **inside** another client's tunnel (Shadowrocket, Happ).
+A nested proxy breaks the handshake — verified with both.
+
+Fix: exclude the server from the other tunnel:
+
+```
+IP-CIDR,YOUR_IP/32,DIRECT,no-resolve
+```
+
+as a rule before FINAL, or at OS level:
+
+```bash
+sudo route add -host YOUR_IP 192.168.31.1
+```
+
+## REALITY does not connect from sing-box or Shadowrocket
+
+Symptom: `reality verification failed` or timeout, while the server itself is fine
+(a local Xray client connects).
+
+Cause: Xray 26 introduced a new key exchange (ML-KEM) that some clients do not support.
+Use Shadowsocks-2022 on those devices — it works.
+
 ## Claude Code has no network inside the sandbox
 
 That is intended: `sandbox/claude-code.sb` allows localhost connections only. If you need
